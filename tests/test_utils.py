@@ -1011,3 +1011,10 @@ def test_should_bypass_proxies_win_registry_ProxyOverride_value(monkeypatch):
     monkeypatch.setattr(winreg, "OpenKey", OpenKey)
     monkeypatch.setattr(winreg, "QueryValueEx", QueryValueEx)
     assert should_bypass_proxies("http://example.com/", None) is False
+
+
+def test_prepare_url_preserves_port_zero():
+    """prepare_url should not drop an explicit port 0."""
+    import requests
+    prepared = requests.Request("GET", "http://example.com:0/x").prepare()
+    assert prepared.url == "http://example.com:0/x"

@@ -1011,3 +1011,16 @@ def test_should_bypass_proxies_win_registry_ProxyOverride_value(monkeypatch):
     monkeypatch.setattr(winreg, "OpenKey", OpenKey)
     monkeypatch.setattr(winreg, "QueryValueEx", QueryValueEx)
     assert should_bypass_proxies("http://example.com/", None) is False
+
+
+def test_encode_files_non_string_field_names():
+    """Multipart encoding should stringify non-string/non-bytes form field names."""
+    import requests
+    prepared = requests.Request(
+        "POST",
+        "http://example.com",
+        data={1: "a"},
+        files={"f": ("a.txt", b"hi")},
+    ).prepare()
+    assert b'name="1"' in prepared.body
+    assert b"a" in prepared.body

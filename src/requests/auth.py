@@ -290,10 +290,15 @@ class HTTPDigestAuth(AuthBase):
                 seek(self._thread_local.pos)
         s_auth = r.headers.get("www-authenticate", "")
 
-        if "digest" in s_auth.lower() and self._thread_local.num_401_calls < 2:
+        pat = re.compile(r"(?:^|,\s*)digest\s+", flags=re.IGNORECASE)
+        match = pat.search(s_auth)
+        if match and self._thread_local.num_401_calls < 2:
+            chal = parse_dict_header(s_auth[match.end() :])
+            if "realm" not in chal or "nonce" not in chal:
+                self._thread_local.num_401_calls = 1
+                return r
             self._thread_local.num_401_calls += 1
-            pat = re.compile(r"digest ", flags=re.IGNORECASE)
-            self._thread_local.chal = parse_dict_header(pat.sub("", s_auth, count=1))
+            self._thread_local.chal = chal
 
             # Consume content and release the original connection
             # to allow our new request to reuse the same one.

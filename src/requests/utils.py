@@ -986,9 +986,27 @@ def parse_header_links(value: str) -> list[dict[str, str]]:
 
         link: dict[str, str] = {"url": url.strip("<> '\"")}
 
-        for param in params.split(";"):
+        param_parts: list[str] = []
+        current: list[str] = []
+        in_quote: str | None = None
+        for ch in params:
+            if in_quote is not None:
+                current.append(ch)
+                if ch == in_quote:
+                    in_quote = None
+            elif ch in ('"', "'"):
+                in_quote = ch
+                current.append(ch)
+            elif ch == ";":
+                param_parts.append("".join(current))
+                current = []
+            else:
+                current.append(ch)
+        param_parts.append("".join(current))
+
+        for param in param_parts:
             try:
-                key, value = param.split("=")
+                key, value = param.split("=", 1)
             except ValueError:
                 break
 

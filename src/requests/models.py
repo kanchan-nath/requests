@@ -538,7 +538,7 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
         if netloc:
             netloc += "@"
         netloc += host
-        if port:
+        if port is not None:
             netloc += f":{port}"
 
         # Bare domains aren't valid URLs.

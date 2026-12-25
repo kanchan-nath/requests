@@ -213,7 +213,7 @@ class RequestEncodingMixin:
                         (
                             field.decode("utf-8")
                             if isinstance(field, bytes)
-                            else field,
+                            else (field if isinstance(field, str) else str(field)),
                             v.encode("utf-8") if isinstance(v, str) else v,
                         )
                     )

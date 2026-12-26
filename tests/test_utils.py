@@ -1011,3 +1011,21 @@ def test_should_bypass_proxies_win_registry_ProxyOverride_value(monkeypatch):
     monkeypatch.setattr(winreg, "OpenKey", OpenKey)
     monkeypatch.setattr(winreg, "QueryValueEx", QueryValueEx)
     assert should_bypass_proxies("http://example.com/", None) is False
+
+
+def test_iter_lines_chunk_size_annotation_allows_none():
+    """Response.iter_lines chunk_size annotation should accept int | None."""
+    import ast, inspect
+    from requests.models import Response
+
+    src_lines = inspect.getsource(Response)
+    tree = ast.parse(src_lines)
+    iter_lines_defs = [
+        node for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef) and node.name == "iter_lines"
+    ]
+    assert len(iter_lines_defs) >= 3
+    for fn in iter_lines_defs:
+        chunk_arg = next(a for a in fn.args.args if a.arg == "chunk_size")
+        ann = ast.unparse(chunk_arg.annotation)
+        assert "None" in ann, f"Expected chunk_size annotation to allow None, got {ann!r}"

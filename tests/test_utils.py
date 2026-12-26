@@ -1011,3 +1011,20 @@ def test_should_bypass_proxies_win_registry_ProxyOverride_value(monkeypatch):
     monkeypatch.setattr(winreg, "OpenKey", OpenKey)
     monkeypatch.setattr(winreg, "QueryValueEx", QueryValueEx)
     assert should_bypass_proxies("http://example.com/", None) is False
+
+
+@pytest.mark.parametrize(
+    "content_type, expected",
+    (
+        ("application/vnd.context+xml", None),
+        ("application/x-context", None),
+        ("application/jsonx", None),
+        ("text/plain", "ISO-8859-1"),
+        ("TEXT/HTML", "ISO-8859-1"),
+        ("application/json", "utf-8"),
+        ("APPLICATION/JSON", "utf-8"),
+    ),
+)
+def test_get_encoding_from_headers_exact_media_type(content_type, expected):
+    headers = CaseInsensitiveDict({"content-type": content_type})
+    assert get_encoding_from_headers(headers) == expected

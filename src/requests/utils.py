@@ -579,6 +579,7 @@ def get_encoding_from_headers(headers: CaseInsensitiveDict[str]) -> str | None:
         return None
 
     content_type, params = _parse_content_type_header(content_type)
+    content_type = content_type.lower()
 
     if "charset" in params:
         return params["charset"].strip("'\"")

@@ -1011,3 +1011,11 @@ def test_should_bypass_proxies_win_registry_ProxyOverride_value(monkeypatch):
     monkeypatch.setattr(winreg, "OpenKey", OpenKey)
     monkeypatch.setattr(winreg, "QueryValueEx", QueryValueEx)
     assert should_bypass_proxies("http://example.com/", None) is False
+
+
+def test_get_encoding_from_headers_case_insensitive():
+    """Media types are case-insensitive per RFC 9110 section 8.3.1."""
+    assert get_encoding_from_headers({"content-type": "TEXT/PLAIN"}) == "ISO-8859-1"
+    assert get_encoding_from_headers({"content-type": "Text/Plain"}) == "ISO-8859-1"
+    assert get_encoding_from_headers({"content-type": "APPLICATION/JSON"}) == "utf-8"
+    assert get_encoding_from_headers({"content-type": "Application/Json"}) == "utf-8"

@@ -1011,3 +1011,21 @@ def test_should_bypass_proxies_win_registry_ProxyOverride_value(monkeypatch):
     monkeypatch.setattr(winreg, "OpenKey", OpenKey)
     monkeypatch.setattr(winreg, "QueryValueEx", QueryValueEx)
     assert should_bypass_proxies("http://example.com/", None) is False
+
+
+def test_cookie_jar_multiple_domains():
+    """multiple_domains() should return True only when distinct domains exist."""
+    from requests.cookies import RequestsCookieJar
+
+    empty = RequestsCookieJar()
+    assert empty.multiple_domains() is False
+
+    same = RequestsCookieJar()
+    same.set("a", "1", domain="example.com")
+    same.set("b", "2", domain="example.com")
+    assert same.multiple_domains() is False
+
+    distinct = RequestsCookieJar()
+    distinct.set("a", "1", domain="a.example.com")
+    distinct.set("b", "2", domain="b.example.com")
+    assert distinct.multiple_domains() is True

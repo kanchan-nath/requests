@@ -1011,3 +1011,13 @@ def test_should_bypass_proxies_win_registry_ProxyOverride_value(monkeypatch):
     monkeypatch.setattr(winreg, "OpenKey", OpenKey)
     monkeypatch.setattr(winreg, "QueryValueEx", QueryValueEx)
     assert should_bypass_proxies("http://example.com/", None) is False
+
+
+def test_parse_header_links_equals_and_quoted_semicolon():
+    """parse_header_links should handle '=' in values and ';' inside quoted values."""
+    assert parse_header_links('<https://a/b>; rel="next"; title="x=y"; type="t"') == [
+        {"url": "https://a/b", "rel": "next", "title": "x=y", "type": "t"}
+    ]
+    assert parse_header_links('<https://a/b>; title="a;b"; rel=next') == [
+        {"url": "https://a/b", "title": "a;b", "rel": "next"}
+    ]

@@ -1011,3 +1011,15 @@ def test_should_bypass_proxies_win_registry_ProxyOverride_value(monkeypatch):
     monkeypatch.setattr(winreg, "OpenKey", OpenKey)
     monkeypatch.setattr(winreg, "QueryValueEx", QueryValueEx)
     assert should_bypass_proxies("http://example.com/", None) is False
+
+
+def test_super_len_typed_memoryview():
+    """super_len should return byte length (nbytes) for typed memoryviews."""
+    mv = memoryview(b"abcdefgh").cast("I")
+    assert len(mv) == 2
+    assert mv.nbytes == 8
+    assert super_len(mv) == 8
+
+    import requests
+    prepared = requests.Request("POST", "https://example.com", data=mv).prepare()
+    assert prepared.headers["Content-Length"] == "8"
